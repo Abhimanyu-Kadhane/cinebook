@@ -1,0 +1,33 @@
+# Go binaries
+/movie-booking
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go test artifacts
+*.test
+*.out
+
+# Go module download cache
+vendor/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment files 
+.env
+.env.local
+*.env
+
+# Build output
+/bin/
+/dist/

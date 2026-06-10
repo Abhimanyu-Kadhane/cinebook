@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineBook — Real-time Seat Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ─── HEADER ──────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <rect x="1" y="4" width="20" height="14" rx="2" stroke="#E8C547" stroke-width="1.5"/>
+          <circle cx="6"  cy="11" r="2" fill="#E8C547"/>
+          <circle cx="11" cy="11" r="2" fill="#E8C547"/>
+          <circle cx="16" cy="11" r="2" fill="#E8C547"/>
+        </svg>
+        <span>CineBook</span>
+      </div>
+      <div class="header-meta">
+        <span class="user-badge">
+          <span class="dot" id="wsDot"></span>
+          <span id="userIDDisplay">connecting…</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ─── MAIN LAYOUT ─────────────────────────────────────────── -->
+  <main class="layout">
+
+    <!-- LEFT: hall selector + now playing -->
+    <aside class="sidebar">
+      <p class="sidebar-label">Now Playing</p>
+
+      <div class="hall-list" id="hallList">
+        <!-- injected by JS -->
+      </div>
+
+      <div class="legend">
+        <p class="sidebar-label" style="margin-top:2rem">Seat key</p>
+        <div class="legend-row"><span class="seat-demo available"></span><span>Available</span></div>
+        <div class="legend-row"><span class="seat-demo held"></span><span>On hold</span></div>
+        <div class="legend-row"><span class="seat-demo booked"></span><span>Booked</span></div>
+        <div class="legend-row"><span class="seat-demo mine"></span><span>Your hold</span></div>
+      </div>
+
+      <div class="sidebar-stats" id="sidebarStats" style="display:none">
+        <div class="stat"><span class="stat-val" id="statAvail">—</span><span class="stat-lbl">available</span></div>
+        <div class="stat"><span class="stat-val" id="statHeld">—</span><span class="stat-lbl">on hold</span></div>
+        <div class="stat"><span class="stat-val" id="statBooked">—</span><span class="stat-lbl">booked</span></div>
+      </div>
+    </aside>
+
+    <!-- CENTER: seat grid -->
+    <section class="stage-area">
+      <div class="screen-glow" id="screenGlow">
+        <div class="screen-label">S C R E E N</div>
+      </div>
+
+      <div id="gridWrap" class="grid-wrap">
+        <div class="empty-state" id="emptyState">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="4" y="12" width="40" height="28" rx="4" stroke="currentColor" stroke-width="1.5" opacity=".3"/>
+            <circle cx="14" cy="26" r="4" stroke="currentColor" stroke-width="1.5" opacity=".3"/>
+            <circle cx="24" cy="26" r="4" stroke="currentColor" stroke-width="1.5" opacity=".3"/>
+            <circle cx="34" cy="26" r="4" stroke="currentColor" stroke-width="1.5" opacity=".3"/>
+          </svg>
+          <p>Select a hall to see available seats</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: booking panel -->
+    <aside class="panel" id="panel">
+      <div id="panelIdle" class="panel-idle">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M8 30 C8 22 32 22 32 30" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".3"/>
+          <circle cx="20" cy="16" r="6" stroke="currentColor" stroke-width="1.5" opacity=".3"/>
+        </svg>
+        <p>Click any green seat to hold it</p>
+      </div>
+
+      <div id="panelHold" class="panel-hold" style="display:none">
+        <div class="panel-seat-badge" id="panelSeatBadge">A1</div>
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring" viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="34" class="ring-track"/>
+            <circle cx="40" cy="40" r="34" class="ring-fill" id="timerArc"
+                    stroke-dasharray="213.6" stroke-dashoffset="0"/>
+          </svg>
+          <span class="timer-text" id="timerText">60s</span>
+        </div>
+        <p class="panel-hint">Hold expires — complete booking below</p>
+
+        <form id="bookingForm" class="booking-form" onsubmit="return false">
+          <label class="form-label">Name
+            <input type="text" id="nameInput" placeholder="Kabhimanyu Sharma" autocomplete="name" />
+          </label>
+          <label class="form-label">Email
+            <input type="email" id="emailInput" placeholder="k@example.com" autocomplete="email" />
+          </label>
+          <label class="form-label">Phone
+            <input type="tel" id="phoneInput" placeholder="+91 98765 43210" autocomplete="tel" />
+          </label>
+
+          <button class="btn-confirm" id="confirmBtn" onclick="confirmBooking()">
+            <span id="confirmBtnText">Confirm booking</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button class="btn-release" onclick="releaseHold()">Release seat</button>
+        </form>
+      </div>
+
+      <div id="panelConfirmed" class="panel-confirmed" style="display:none">
+        <div class="checkmark-circle">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M8 16l5 5 11-11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <p class="confirmed-title">Booking confirmed</p>
+        <p class="confirmed-id" id="confirmedID">bk-123456</p>
+        <p class="confirmed-meta" id="confirmedMeta">Hall · Seat</p>
+        <button class="btn-another" onclick="resetPanel()">Book another seat</button>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ─── TOAST ────────────────────────────────────────────────── -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
